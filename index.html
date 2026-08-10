@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#050806">
+    <meta name="description" content="A local cinematic code operations display.">
+    <title>Kernel Observatory // 04</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b5f44a'/%3E%3Cpath d='M7 8h4v6l5-6h5l-6 7 7 9h-5l-5-7-1 1v6H7z' fill='%23030604'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="screen-shell">
+      <svg class="icon-sprite" aria-hidden="true">
+        <symbol id="icon-pulse" viewBox="0 0 24 24"><path d="M2 12h4l2.2-6 4.1 12 2.5-8 2.2 4h5"></path></symbol>
+        <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 5-6 7 6 7M16 5l6 7-6 7M14 3l-4 18"></path></symbol>
+        <symbol id="icon-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"></rect><path d="M9 1v5m6-5v5M9 18v5m6-5v5M1 9h5m-5 6h5m12-6h5m-5 6h5M10 10h4v4h-4z"></path></symbol>
+        <symbol id="icon-train" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="5" r="2"></circle><circle cx="12" cy="19" r="2"></circle><circle cx="19" cy="9" r="2"></circle><circle cx="19" cy="16" r="2"></circle><path d="m7 11 3.5-4.5M7 13l3.5 4.5M14 6l3 2m-3 10 3-2m-3-9v10"></path></symbol>
+        <symbol id="icon-memory" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12"></rect><path d="M7 10h3v4H7zm7 0h3v4h-3zM6 3v3m4-3v3m4-3v3m4-3v3M6 18v3m4-3v3m4-3v3m4-3v3"></path></symbol>
+        <symbol id="icon-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"></circle><circle cx="18" cy="6" r="2"></circle><circle cx="6" cy="19" r="2"></circle><path d="M6 7v10m2-7h4a6 6 0 0 0 6-2"></path></symbol>
+        <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.3 8.7 8 11 4.7-2.3 8-6 8-11V5z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></symbol>
+        <symbol id="icon-windows" viewBox="0 0 24 24"><path d="M3 5.5 10.5 4v7H3zm9-1.8L21 2v9h-9zM3 12.5h7.5v7L3 18zm9 0h9v9l-9-1.7z"></path></symbol>
+        <symbol id="icon-macos" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="1"></rect><path d="M8 21h8m-4-4v4M6 8h.01"></path></symbol>
+        <symbol id="icon-linux" viewBox="0 0 24 24"><path d="m4 7 5 5-5 5m7 0h9"></path></symbol>
+      </svg>
+      <div class="scanline" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <div class="identity">
+          <span class="identity__mark" aria-hidden="true">K/04</span>
+          <div>
+            <p class="kicker">LOCAL SYSTEM DISPLAY</p>
+            <h1>KERNEL OBSERVATORY</h1>
+          </div>
+        </div>
+
+        <div class="topbar__status">
+          <div class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p><svg class="status-icon" aria-hidden="true"><use href="#icon-shield"></use></svg>LINK SECURE</p>
+          <time id="system-time" datetime="">00:00:00</time>
+          <button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false">
+            [ PAUSE FEED ]
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard" aria-label="Live code operations dashboard">
+        <section class="panel panel--activity" data-panel="activity" aria-labelledby="activity-title">
+          <header class="panel__header">
+            <div><span>01</span><svg class="panel__icon" aria-hidden="true"><use href="#icon-pulse"></use></svg><h2 id="activity-title">SYSTEM TOP</h2></div>
+            <p>REFRESH <output id="top-refresh">0</output></p>
+          </header>
+          <div class="top-summary" aria-label="Simulated top command system summary">
+            <div><span>UP <output id="top-uptime">00:42:32</output></span><span>TASKS 10</span><span>RUN <output id="top-running">3</output></span></div>
+            <div><span>LOAD AVG</span><output id="top-load">2.14&nbsp; 1.87&nbsp; 1.62</output></div>
+            <div class="top-summary__resources"><span>CPU <output id="top-cpu-total">58%</output></span><i><b id="top-cpu-meter" style="--top-cpu: 58%"></b></i><span>MEM <output id="top-memory-total">67%</output></span></div>
+            <div class="top-summary__breakdown"><span>USR <output id="top-user">44%</output></span><span>SYS <output id="top-system">11%</output></span><span>IOW <output id="top-io-wait">3%</output></span><span>IDLE <output id="top-idle">42%</output></span></div>
+          </div>
+          <div class="panel__meta">
+            <span>PROCESS / PID</span><span>CPU / MEM</span>
+          </div>
+          <div class="stream stream--activity" data-stream="activity" data-refresh-count="0" data-cpu-total="0" aria-label="Simulated top command process table" aria-live="off"></div>
+        </section>
+
+        <section class="panel panel--source" data-panel="source" aria-labelledby="source-title">
+          <header class="panel__header">
+            <div><span>02</span><svg class="panel__icon" aria-hidden="true"><use href="#icon-code"></use></svg><h2 id="source-title">SOURCE INTERCEPT</h2></div>
+            <p>BUFFER 07A</p>
+          </header>
+          <div class="source-path">
+            <svg aria-hidden="true"><use href="#icon-branch"></use></svg><span>~/observer/core</span><strong>packet_decoder.rs</strong><em id="source-cycle">17-LINE LOOP</em>
+          </div>
+          <div class="stream stream--source" data-stream="source" data-output-count="0" data-scroll-tick="0" data-following="true" aria-label="Continuously scrolling simulated source code output" aria-live="off"></div>
+          <div class="output-status">
+            <span><i aria-hidden="true"></i>FOLLOW OUTPUT</span>
+            <span id="output-rate">4.2 L/S</span>
+            <span id="output-buffer">0/72 LINES</span>
+          </div>
+          <div class="source-footer">
+            <span>LF</span><span>UTF-8</span><span>RUST</span><span id="cursor-position">Ln 144, Col 08</span>
+          </div>
+        </section>
+
+        <section class="panel panel--system" data-panel="system" aria-labelledby="system-title">
+          <header class="panel__header">
+            <div><span>03</span><svg class="panel__icon" aria-hidden="true"><use href="#icon-chip"></use></svg><h2 id="system-title">SYSTEM LOAD</h2></div>
+            <p id="performance-status">PERF 94</p>
+          </header>
+          <div class="performance-summary">
+            <div class="metric-dial metric-dial--main" id="cpu-gauge" role="meter" aria-label="Simulated CPU utilization" aria-valuemin="0" aria-valuemax="100" aria-valuenow="43" style="--gauge: 43%">
+              <div><strong><output id="cpu-value">43</output><small>%</small></strong><span>CPU LOAD</span></div>
+            </div>
+            <div class="metric-dial" id="thermal-gauge" role="meter" aria-label="Simulated thermal state" aria-valuemin="0" aria-valuemax="100" aria-valuenow="61" style="--gauge: 61%">
+              <div><strong><output id="thermal-value">61</output><small>°</small></strong><span>THERM</span></div>
+            </div>
+            <div class="metric-dial" id="latency-gauge" role="meter" aria-label="Simulated frame latency" aria-valuemin="0" aria-valuemax="20" aria-valuenow="8.4" style="--gauge: 42%">
+              <div><strong><output id="latency-value">8.4</output><small>ms</small></strong><span>LATENCY</span></div>
+            </div>
+            <div class="performance-score">
+              <span>PERF INDEX</span><strong><output id="performance-score">94</output>/100</strong><small>NODE–ALPHA</small>
+            </div>
+          </div>
+          <div class="meters" aria-label="Simulated system resources">
+            <div class="meter"><span>MEM</span><i><b id="memory-meter" style="--value: 67%"></b></i><output id="memory-value">67%</output></div>
+            <div class="meter"><span>I/O</span><i><b id="io-meter" style="--value: 31%"></b></i><output id="io-value">31%</output></div>
+            <div class="meter"><span>GPU</span><i><b id="gpu-meter" style="--value: 54%"></b></i><output id="gpu-value">54%</output></div>
+          </div>
+          <div class="performance-probes" aria-label="Simulated performance probes">
+            <span>FRAME <output id="frame-time">8.4ms</output></span>
+            <span>QUEUES <output id="queue-depth">18</output></span>
+            <span>THREADS <output id="thread-count">24</output></span>
+          </div>
+          <div class="performance-chart-shell">
+            <div class="chart-legend"><span>120s HISTORY</span><i class="cpu">CPU</i><i class="gpu">GPU</i></div>
+            <svg class="performance-chart" id="performance-chart" data-revision="0" viewBox="0 0 320 90" preserveAspectRatio="none" role="img" aria-label="Changing simulated CPU and GPU performance history">
+              <g class="chart-grid" aria-hidden="true"><path d="M0 18H320M0 36H320M0 54H320M0 72H320"></path><path d="M64 0V90M128 0V90M192 0V90M256 0V90"></path></g>
+              <path class="performance-chart__fill" id="performance-cpu-fill" d="M0 64L20 52L40 57L60 38L80 43L100 29L120 48L140 40L160 45L180 25L200 34L220 27L240 46L260 36L280 39L300 24L320 31L320 90L0 90Z"></path>
+              <path class="performance-chart__line performance-chart__line--cpu" id="performance-cpu-line" d="M0 64L20 52L40 57L60 38L80 43L100 29L120 48L140 40L160 45L180 25L200 34L220 27L240 46L260 36L280 39L300 24L320 31"></path>
+              <path class="performance-chart__line performance-chart__line--gpu" id="performance-gpu-line" d="M0 71L20 62L40 66L60 58L80 61L100 49L120 55L140 52L160 59L180 45L200 50L220 42L240 57L260 48L280 52L300 40L320 46"></path>
+            </svg>
+            <div class="performance-events" aria-label="Simulated live performance events">
+              <span>FPS <output id="fps-value">120</output></span>
+              <span>POWER <output id="power-value">92W</output></span>
+              <span>P99 <output id="p99-value">12.4ms</output></span>
+              <span class="performance-events__state"><i aria-hidden="true"></i>NOMINAL</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel--training" data-panel="training" aria-labelledby="training-title">
+          <header class="panel__header">
+            <div><span>04</span><svg class="panel__icon" aria-hidden="true"><use href="#icon-train"></use></svg><h2 id="training-title">MODEL TRAINING</h2></div>
+            <p>EPOCH <output id="training-epoch">034</output>/120</p>
+          </header>
+          <div class="training-overview">
+            <div class="training-model"><span>ACTIVE RUN</span><strong>NOVA-7B · LORA</strong><em>BF16 / CUDA</em></div>
+            <div class="training-progress-meta"><span>FINE-TUNING</span><output id="training-progress-value">28%</output></div>
+            <div class="training-progress"><i id="training-progress" style="--training-progress: 28%"></i></div>
+            <div class="training-stats">
+              <span>STEP <output id="training-step">8,160</output></span>
+              <span>LR <output id="training-lr">1.6e-4</output></span>
+              <span>LOSS <output id="training-loss">0.3124</output></span>
+            </div>
+            <div class="training-stats training-stats--secondary">
+              <span>TOK/S <output id="training-throughput">11.8K/s</output></span>
+              <span>VRAM <output id="training-vram">11.9G</output></span>
+              <span>ETA <output id="training-eta">01:38:24</output></span>
+            </div>
+          </div>
+          <div class="stream stream--training" data-stream="training" data-training-count="0" aria-label="Simulated model training epoch metrics" aria-live="off"></div>
+        </section>
+
+        <section class="panel panel--telemetry" data-panel="telemetry" aria-labelledby="telemetry-title">
+          <header class="panel__header">
+            <div><span>05</span><svg class="panel__icon" aria-hidden="true"><use href="#icon-memory"></use></svg><h2 id="telemetry-title">MEMORY TELEMETRY</h2></div>
+            <p>0x00AF</p>
+          </header>
+          <div class="hex-grid" aria-hidden="true" id="hex-grid"></div>
+          <div class="memory-banks" id="memory-banks" data-revision="0" aria-label="Simulated memory bank utilization">
+            <div class="memory-bank memory-bank--heap"><span>HEAP</span><output id="heap-bank-value">7.8G</output><i><b id="heap-bank" style="--bank: 61%"></b></i></div>
+            <div class="memory-bank memory-bank--vram"><span>VRAM</span><output id="vram-bank-value">11.8G</output><i><b id="vram-bank" style="--bank: 74%"></b></i></div>
+            <div class="memory-bank memory-bank--cache"><span>CACHE</span><output id="cache-bank-value">86%</output><i><b id="cache-bank" style="--bank: 86%"></b></i></div>
+          </div>
+          <div class="stream stream--telemetry" data-stream="telemetry" aria-label="Simulated memory telemetry" aria-live="off"></div>
+        </section>
+      </main>
+
+      <footer class="statusbar">
+        <span id="feed-status" role="status" aria-live="polite" aria-atomic="true">● FEED ACTIVE</span>
+        <span>SESSION 8F:21:C4</span>
+        <span id="iteration-count">0008160 STEPS</span>
+        <div class="platform-strip" id="platform-strip" aria-label="Supported platforms: Windows, macOS, Linux">
+          <span><svg aria-hidden="true"><use href="#icon-windows"></use></svg>WIN</span>
+          <span><svg aria-hidden="true"><use href="#icon-macos"></use></svg>MAC</span>
+          <span><svg aria-hidden="true"><use href="#icon-linux"></use></svg>LNX</span>
+        </div>
+        <span class="statusbar__help">SPACE: PAUSE / 暂停</span>
+      </footer>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
