@@ -12,6 +12,8 @@ The training edition adds a `top`-style in-place process table with proportional
 
 The instrumentation edition increases information density without adding new primary panels: the process summary exposes user/system/I/O-wait/idle CPU shares, training adds throughput/VRAM/ETA, system history adds FPS/power/P99 indicators, and memory activity adds HEAP/VRAM/CACHE bank utilization above a denser bounded telemetry stream.
 
+The task-runner edition adds a character-drawn terminal job that travels through a four-stage pipeline, exposes progress and task details, follows the global pause state, and adds compact RX/TX/jitter telemetry to the secure-link header.
+
 ## Tech Stack
 
 - Semantic HTML5
@@ -91,6 +93,9 @@ function appendStreamLine(container, entry) {
 18. Training rows include throughput, VRAM use, and ETA alongside the existing optimization metrics.
 19. The system panel exposes changing FPS, power, and P99 latency indicators below the bounded history chart.
 20. The memory panel shows changing HEAP, VRAM, and CACHE utilization and starts with at least twelve bounded telemetry rows.
+21. The source panel includes a moving character-drawn task runner with visible phase, progress, elapsed time, and worker details.
+22. The task runner and its decorative motion stop with the global pause control and remain stable for reduced-motion users.
+23. The desktop header exposes changing RX, TX, and jitter values; compact breakpoints hide the strip without horizontal overflow.
 
 ## Open Questions
 
@@ -118,3 +123,5 @@ None. The first version intentionally uses fictional English telemetry for a com
 - [x] Add CPU breakdown and secondary training instrumentation.
 - [x] Add system event indicators and memory-bank utilization telemetry.
 - [x] Verify the denser layout across 320, 768, 1024, and 1440 pixel widths.
+- [x] Add the animated character task runner, phase pipeline, and secure-link telemetry.
+- [x] Integrate task motion with pause and reduced-motion behavior.

@@ -11,6 +11,7 @@ A local cinematic code-operations display. Five independent regions generate fic
 - 训练吞吐量、VRAM、ETA、loss、accuracy 与学习率 / Training throughput, VRAM, ETA, loss, accuracy, and learning rate
 - FPS、功耗、P99 延迟与 HEAP/VRAM/CACHE 分区遥测 / FPS, power, P99 latency, and HEAP/VRAM/CACHE bank telemetry
 - 持续变化的 CPU/GPU 性能图表与始终满载的 72 行循环代码输出 / A changing CPU/GPU chart and continuously cycling full 72-line code buffer
+- 字符绘制的移动任务执行器、四阶段流水线与实时链路遥测 / A moving character-drawn task runner, four-stage pipeline, and live link telemetry
 - Windows、macOS、Linux 原生入口脚本 / Native launcher scripts for Windows, macOS, and Linux
 - 无第三方依赖、无外部请求 / No third-party dependencies or external requests
 

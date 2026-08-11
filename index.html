@@ -36,6 +36,11 @@
         </div>
 
         <div class="topbar__status">
+          <div class="topbar__telemetry" aria-label="Simulated secure link telemetry">
+            <span>RX <output id="link-rx">4.8</output>M</span>
+            <span>TX <output id="link-tx">2.1</output>M</span>
+            <span>JIT <output id="link-jitter">0.8</output>ms</span>
+          </div>
           <div class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <p><svg class="status-icon" aria-hidden="true"><use href="#icon-shield"></use></svg>LINK SECURE</p>
           <time id="system-time" datetime="">00:00:00</time>
@@ -71,6 +76,47 @@
           <div class="source-path">
             <svg aria-hidden="true"><use href="#icon-branch"></use></svg><span>~/observer/core</span><strong>packet_decoder.rs</strong><em id="source-cycle">17-LINE LOOP</em>
           </div>
+          <section class="task-console" id="task-console" data-revision="0" data-phase-index="0" aria-label="Animated fictional terminal task runner" style="--task-progress: 6%">
+            <header class="task-console__command">
+              <span class="task-console__badge"><i aria-hidden="true"></i>JOB <output id="task-run">7C9A/04</output></span>
+              <code><b>$</b> codex run integrity_probe --sandbox=readonly</code>
+              <output id="task-elapsed">00:00.6</output>
+            </header>
+            <div class="task-console__body">
+              <div class="task-track" aria-hidden="true">
+                <span class="task-track__label task-track__label--origin">QUEUE</span>
+                <span class="task-track__label task-track__label--target">ARTIFACT</span>
+                <i class="task-track__rail"></i>
+                <i class="task-track__node task-track__node--one"></i>
+                <i class="task-track__node task-track__node--two"></i>
+                <i class="task-track__node task-track__node--three"></i>
+                <div class="task-runner" id="task-runner">
+                  <pre id="task-ascii"> ╭─╮
+╶┤▣├╴
+ ╰┬╯</pre>
+                  <i></i>
+                </div>
+              </div>
+              <div class="task-console__details">
+                <div class="task-console__state">
+                  <span>EXECUTING <strong id="task-phase">PARSE GRAPH</strong></span>
+                  <output id="task-progress" role="progressbar" aria-label="Fictional task progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="6">06%</output>
+                </div>
+                <div class="task-progress-bar" aria-hidden="true"><i></i></div>
+                <ol class="task-phases" aria-label="Task pipeline phases">
+                  <li class="is-active" data-task-phase="0"><i></i><span>01</span>PARSE</li>
+                  <li data-task-phase="1"><i></i><span>02</span>INDEX</li>
+                  <li data-task-phase="2"><i></i><span>03</span>TEST</li>
+                  <li data-task-phase="3"><i></i><span>04</span>PACK</li>
+                </ol>
+                <div class="task-console__metrics">
+                  <span>FILES <output id="task-files">03/42</output></span>
+                  <span>CACHE <output id="task-cache">91%</output></span>
+                  <span>WORKER <output>T04</output></span>
+                </div>
+              </div>
+            </div>
+          </section>
           <div class="stream stream--source" data-stream="source" data-output-count="0" data-scroll-tick="0" data-following="true" aria-label="Continuously scrolling simulated source code output" aria-live="off"></div>
           <div class="output-status">
             <span><i aria-hidden="true"></i>FOLLOW OUTPUT</span>

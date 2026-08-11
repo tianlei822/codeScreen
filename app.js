@@ -11,6 +11,14 @@ const performanceHistory = {
   gpu: [31, 35, 34, 42, 39, 47, 44, 48, 41, 50, 46, 54, 43, 51, 47, 56, 49, 53, 50, 58],
 };
 
+const taskFrames = [
+  " ╭─╮\n╶┤▣├╴\n ╰┬╯",
+  " ╭─╮\n╶┤▤├╴\n ╰┴╯",
+  " ╭─╮\n╶┤▣├╴\n ╰┬╯",
+  " ╭─╮\n╶┤▥├╴\n ╰┴╯",
+];
+
+const taskPhaseNames = ["PARSE GRAPH", "INDEX SYMBOLS", "RUN TESTS", "PACK ARTIFACT"];
 const intervals = [];
 const motionToggle = document.querySelector("#motion-toggle");
 const feedStatus = document.querySelector("#feed-status");
@@ -22,6 +30,10 @@ let trainingOutputCount = 0;
 let performanceRevision = 0;
 let processRefreshCount = 0;
 let memoryRevision = 0;
+let taskProgress = 4;
+let taskRevision = 0;
+let taskRun = 4;
+let taskElapsed = 0;
 
 function renderProcessRow(line, entry) {
   line.classList.add("process-row");
@@ -169,6 +181,7 @@ function startStreams() {
   if (isPaused) return;
 
   intervals.push(window.setInterval(renderProcessSnapshot, 900));
+  intervals.push(window.setInterval(updateTaskRunner, 240));
 
   streamConfig.forEach((config) => {
     const container = document.querySelector(`[data-stream="${config.name}"]`);
@@ -176,6 +189,38 @@ function startStreams() {
       appendStreamLine(container, config.factory(), config.limit);
     }, config.delay);
     intervals.push(timer);
+  });
+}
+
+function updateTaskRunner() {
+  taskProgress += 2;
+  taskElapsed += 0.24;
+  if (taskProgress > 100) {
+    taskProgress = 4;
+    taskElapsed = 0;
+    taskRun += 1;
+  }
+
+  const taskConsole = document.querySelector("#task-console");
+  const phaseIndex = Math.min(taskPhaseNames.length - 1, Math.floor(taskProgress / 25));
+  const elapsedSeconds = Math.floor(taskElapsed);
+  const elapsedTenths = Math.floor(taskElapsed * 10) % 10;
+  taskRevision += 1;
+
+  taskConsole.style.setProperty("--task-progress", `${taskProgress}%`);
+  taskConsole.dataset.revision = taskRevision;
+  taskConsole.dataset.phaseIndex = phaseIndex;
+  document.querySelector("#task-ascii").textContent = taskFrames[taskRevision % taskFrames.length];
+  document.querySelector("#task-phase").textContent = taskPhaseNames[phaseIndex];
+  document.querySelector("#task-progress").textContent = `${String(taskProgress).padStart(2, "0")}%`;
+  document.querySelector("#task-progress").setAttribute("aria-valuenow", taskProgress);
+  document.querySelector("#task-elapsed").textContent = `00:${String(elapsedSeconds).padStart(2, "0")}.${elapsedTenths}`;
+  document.querySelector("#task-run").textContent = `7C9A/${String(taskRun).padStart(2, "0")}`;
+  document.querySelector("#task-files").textContent = `${String(Math.ceil(taskProgress * 0.42)).padStart(2, "0")}/42`;
+  document.querySelector("#task-cache").textContent = `${88 + taskRevision % 9}%`;
+  document.querySelectorAll("[data-task-phase]").forEach((phase, index) => {
+    phase.classList.toggle("is-complete", index < phaseIndex);
+    phase.classList.toggle("is-active", index === phaseIndex);
   });
 }
 
@@ -261,6 +306,9 @@ function updateTelemetry() {
   document.querySelector("#fps-value").textContent = Math.round(1000 / latency);
   document.querySelector("#power-value").textContent = `${Math.round(58 + cpu * 0.28 + gpu * 0.35)}W`;
   document.querySelector("#p99-value").textContent = `${(latency * 1.36).toFixed(1)}ms`;
+  document.querySelector("#link-rx").textContent = (3.6 + Math.random() * 2.8).toFixed(1);
+  document.querySelector("#link-tx").textContent = (1.4 + Math.random() * 1.9).toFixed(1);
+  document.querySelector("#link-jitter").textContent = (0.4 + Math.random() * 0.8).toFixed(1);
 
   const memoryBanks = {
     heap: 54 + Math.floor(Math.random() * 25),
@@ -303,6 +351,7 @@ reducedMotion.addEventListener("change", (event) => setPaused(event.matches));
 
 fillStreams();
 renderHexGrid();
+updateTaskRunner();
 renderMotionState();
 startStreams();
 updateClock();

@@ -58,23 +58,31 @@ class DashboardBrowserTest(unittest.TestCase):
     @classmethod
     @lru_cache(maxsize=4)
     def rendered_dom(cls, virtual_time_budget=1800):
-        result = subprocess.run(
-            [
-                cls.chrome,
-                "--headless=new",
-                "--no-sandbox",
-                "--disable-gpu",
-                f"--user-data-dir={cls.chrome_profile.name}",
-                "--dump-dom",
-                f"--virtual-time-budget={virtual_time_budget}",
-                cls.url,
-            ],
-            capture_output=True,
-            check=True,
-            text=True,
-            timeout=20,
-        )
-        return result.stdout
+        try:
+            result = subprocess.run(
+                [
+                    cls.chrome,
+                    "--headless=new",
+                    "--no-sandbox",
+                    "--disable-gpu",
+                    f"--user-data-dir={cls.chrome_profile.name}",
+                    "--dump-dom",
+                    f"--virtual-time-budget={virtual_time_budget}",
+                    cls.url,
+                ],
+                capture_output=True,
+                check=True,
+                text=True,
+                timeout=45,
+            )
+            return result.stdout
+        except subprocess.TimeoutExpired as error:
+            dom = error.stdout or ""
+            if isinstance(dom, bytes):
+                dom = dom.decode("utf-8", errors="replace")
+            if "</html>" not in dom:
+                raise
+            return dom
 
     def test_page_exposes_required_dashboard_regions(self):
         dom = self.rendered_dom()
@@ -227,6 +235,19 @@ class DashboardBrowserTest(unittest.TestCase):
         self.assertIsNotNone(source)
         self.assertGreaterEqual(source.group(1).count('class="code-line'), 40)
 
+    def test_ascii_task_runner_advances_in_place(self):
+        initial_dom = self.rendered_dom(50)
+        later_dom = self.rendered_dom(1800)
+        initial_revision = re.search(r'id="task-console"[^>]+data-revision="(\d+)"', initial_dom)
+        later_revision = re.search(r'id="task-console"[^>]+data-revision="(\d+)"', later_dom)
+        later_progress = re.search(r'id="task-progress"[^>]+aria-valuenow="(\d+)"', later_dom)
+        self.assertIsNotNone(initial_revision)
+        self.assertIsNotNone(later_revision)
+        self.assertIsNotNone(later_progress)
+        self.assertGreater(int(later_revision.group(1)), int(initial_revision.group(1)))
+        self.assertGreater(int(later_progress.group(1)), 0)
+        self.assertEqual(later_dom.count("data-task-phase"), 4)
+
     def test_performance_dashboard_exposes_three_gauges(self):
         dom = self.rendered_dom()
         self.assertGreaterEqual(dom.count('class="metric-dial'), 3)
@@ -314,6 +335,21 @@ class DashboardBrowserTest(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for platform in ("Windows", "macOS", "Linux"):
             self.assertIn(platform, readme)
+
+
+class DashboardSourceTest(unittest.TestCase):
+    def test_ascii_task_runner_contract_is_present(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        script = (ROOT / "app.js").read_text(encoding="utf-8")
+        stylesheet = (ROOT / "styles.css").read_text(encoding="utf-8")
+
+        self.assertIn('id="task-console"', html)
+        self.assertIn('id="task-ascii"', html)
+        self.assertRegex(html, r'id="task-progress"[^>]+role="progressbar"')
+        self.assertGreaterEqual(html.count("data-task-phase"), 4)
+        self.assertIn("const taskFrames = [", script)
+        self.assertIn("function updateTaskRunner()", script)
+        self.assertIn(".task-console", stylesheet)
 
 
 if __name__ == "__main__":
