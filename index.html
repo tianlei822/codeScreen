@@ -30,7 +30,7 @@
         <div class="identity">
           <span class="identity__mark" aria-hidden="true">K/04</span>
           <div>
-            <p class="kicker">LOCAL SYSTEM DISPLAY</p>
+            <p class="kicker">LOCAL SYSTEM DISPLAY · SIMULATED DATA</p>
             <h1>KERNEL OBSERVATORY</h1>
           </div>
         </div>
@@ -51,10 +51,28 @@
       </header>
 
       <main class="dashboard" aria-label="Live code operations dashboard">
+        <nav class="mobile-panel-nav" aria-label="Dashboard panels">
+          <button type="button" data-mobile-panel="source" aria-pressed="true">SOURCE</button>
+          <button type="button" data-mobile-panel="activity" aria-pressed="false">TOP</button>
+          <button type="button" data-mobile-panel="system" aria-pressed="false">LOAD</button>
+          <button type="button" data-mobile-panel="training" aria-pressed="false">TRAIN</button>
+          <button type="button" data-mobile-panel="telemetry" aria-pressed="false">MEM</button>
+        </nav>
+
+        <section class="incident-strip" id="incident-strip" data-simulation-tick="0" data-lifecycle-state="INITIALIZING" data-incident-level="advisory" aria-label="Simulated system lifecycle and incident status">
+          <span class="incident-strip__level" id="incident-level">ADVISORY</span>
+          <span class="incident-strip__state" id="lifecycle-state">INITIALIZING</span>
+          <strong id="incident-message">PIPELINE WARM-UP IN PROGRESS</strong>
+          <span>CPU Δ <output id="cpu-trend">+0%</output></span>
+          <span>GPU Δ <output id="gpu-trend">+0%</output></span>
+          <span>P99 Δ <output id="latency-trend">+0.0ms</output></span>
+          <time id="incident-time" datetime="">00:00:00</time>
+        </section>
+
         <section class="panel panel--activity" data-panel="activity" aria-labelledby="activity-title">
           <header class="panel__header">
             <div><span>01</span><svg class="panel__icon" aria-hidden="true"><use href="#icon-pulse"></use></svg><h2 id="activity-title">SYSTEM TOP</h2></div>
-            <p>REFRESH <output id="top-refresh">0</output></p>
+            <div class="panel__actions"><p>REFRESH <output id="top-refresh">0</output></p><button class="panel__focus" type="button" data-focus-panel="activity" aria-expanded="false" aria-label="Focus System Top panel">[+]</button></div>
           </header>
           <div class="top-summary" aria-label="Simulated top command system summary">
             <div><span>UP <output id="top-uptime">00:42:32</output></span><span>TASKS 10</span><span>RUN <output id="top-running">3</output></span></div>
@@ -63,15 +81,18 @@
             <div class="top-summary__breakdown"><span>USR <output id="top-user">44%</output></span><span>SYS <output id="top-system">11%</output></span><span>IOW <output id="top-io-wait">3%</output></span><span>IDLE <output id="top-idle">42%</output></span></div>
           </div>
           <div class="panel__meta">
-            <span>PROCESS / PID</span><span>CPU / MEM</span>
+            <label class="process-filter" for="process-filter">FILTER <input id="process-filter" type="search" autocomplete="off" spellcheck="false" placeholder="PROCESS / PID"></label><span>CPU / MEM</span>
+          </div>
+          <div class="process-inspector" id="process-inspector" aria-live="polite" hidden>
+            <span>SELECTED</span><strong id="inspector-name">—</strong><span>PID <output id="inspector-pid">—</output></span><span>STATE <output id="inspector-state">—</output></span><span>CPU <output id="inspector-cpu">—</output></span><span>MEM <output id="inspector-memory">—</output></span>
           </div>
           <div class="stream stream--activity" data-stream="activity" data-refresh-count="0" data-cpu-total="0" aria-label="Simulated top command process table" aria-live="off"></div>
         </section>
 
-        <section class="panel panel--source" data-panel="source" aria-labelledby="source-title">
+        <section class="panel panel--source is-mobile-active" data-panel="source" aria-labelledby="source-title">
           <header class="panel__header">
             <div><span>02</span><svg class="panel__icon" aria-hidden="true"><use href="#icon-code"></use></svg><h2 id="source-title">SOURCE INTERCEPT</h2></div>
-            <p>BUFFER 07A</p>
+            <div class="panel__actions"><p>BUFFER 07A</p><button class="panel__focus" type="button" data-focus-panel="source" aria-expanded="false" aria-label="Focus Source Intercept panel">[+]</button></div>
           </header>
           <div class="source-path">
             <svg aria-hidden="true"><use href="#icon-branch"></use></svg><span>~/observer/core</span><strong>packet_decoder.rs</strong><em id="source-cycle">17-LINE LOOP</em>
@@ -131,7 +152,7 @@
         <section class="panel panel--system" data-panel="system" aria-labelledby="system-title">
           <header class="panel__header">
             <div><span>03</span><svg class="panel__icon" aria-hidden="true"><use href="#icon-chip"></use></svg><h2 id="system-title">SYSTEM LOAD</h2></div>
-            <p id="performance-status">PERF 94</p>
+            <div class="panel__actions"><p id="performance-status">PERF 94</p><button class="panel__focus" type="button" data-focus-panel="system" aria-expanded="false" aria-label="Focus System Load panel">[+]</button></div>
           </header>
           <div class="performance-summary">
             <div class="metric-dial metric-dial--main" id="cpu-gauge" role="meter" aria-label="Simulated CPU utilization" aria-valuemin="0" aria-valuemax="100" aria-valuenow="43" style="--gauge: 43%">
@@ -157,19 +178,27 @@
             <span>QUEUES <output id="queue-depth">18</output></span>
             <span>THREADS <output id="thread-count">24</output></span>
           </div>
+          <ol class="event-log" id="event-log" aria-label="Recent simulated system events">
+            <li data-level="advisory"><time>00:00:00</time><span>BOOTSTRAP</span><strong>WORKERS JOINING MESH</strong></li>
+          </ol>
           <div class="performance-chart-shell">
-            <div class="chart-legend"><span>120s HISTORY</span><i class="cpu">CPU</i><i class="gpu">GPU</i></div>
-            <svg class="performance-chart" id="performance-chart" data-revision="0" viewBox="0 0 320 90" preserveAspectRatio="none" role="img" aria-label="Changing simulated CPU and GPU performance history">
-              <g class="chart-grid" aria-hidden="true"><path d="M0 18H320M0 36H320M0 54H320M0 72H320"></path><path d="M64 0V90M128 0V90M192 0V90M256 0V90"></path></g>
-              <path class="performance-chart__fill" id="performance-cpu-fill" d="M0 64L20 52L40 57L60 38L80 43L100 29L120 48L140 40L160 45L180 25L200 34L220 27L240 46L260 36L280 39L300 24L320 31L320 90L0 90Z"></path>
-              <path class="performance-chart__line performance-chart__line--cpu" id="performance-cpu-line" d="M0 64L20 52L40 57L60 38L80 43L100 29L120 48L140 40L160 45L180 25L200 34L220 27L240 46L260 36L280 39L300 24L320 31"></path>
-              <path class="performance-chart__line performance-chart__line--gpu" id="performance-gpu-line" d="M0 71L20 62L40 66L60 58L80 61L100 49L120 55L140 52L160 59L180 45L200 50L220 42L240 57L260 48L280 52L300 40L320 46"></path>
-            </svg>
+            <div class="chart-legend"><span>26s HISTORY</span><i class="cpu">CPU</i><i class="gpu">GPU</i></div>
+            <div class="performance-chart-frame" id="performance-chart-frame" role="group" tabindex="0" aria-label="CPU and GPU history. Use left and right arrow keys to inspect samples.">
+              <svg class="performance-chart" id="performance-chart" data-revision="0" viewBox="0 0 320 90" preserveAspectRatio="none" role="img" aria-label="Changing simulated CPU and GPU performance history">
+                <g class="chart-grid" aria-hidden="true"><path d="M0 18H320M0 36H320M0 54H320M0 72H320"></path><path d="M64 0V90M128 0V90M192 0V90M256 0V90"></path></g>
+                <g class="chart-event-markers" id="chart-event-markers" aria-hidden="true"></g>
+                <path class="performance-chart__fill" id="performance-cpu-fill" d="M0 64L20 52L40 57L60 38L80 43L100 29L120 48L140 40L160 45L180 25L200 34L220 27L240 46L260 36L280 39L300 24L320 31L320 90L0 90Z"></path>
+                <path class="performance-chart__line performance-chart__line--cpu" id="performance-cpu-line" d="M0 64L20 52L40 57L60 38L80 43L100 29L120 48L140 40L160 45L180 25L200 34L220 27L240 46L260 36L280 39L300 24L320 31"></path>
+                <path class="performance-chart__line performance-chart__line--gpu" id="performance-gpu-line" d="M0 71L20 62L40 66L60 58L80 61L100 49L120 55L140 52L160 59L180 45L200 50L220 42L240 57L260 48L280 52L300 40L320 46"></path>
+              </svg>
+              <i class="chart-crosshair" id="chart-crosshair" aria-hidden="true" hidden></i>
+              <output class="chart-tooltip" id="chart-tooltip" hidden></output>
+            </div>
             <div class="performance-events" aria-label="Simulated live performance events">
               <span>FPS <output id="fps-value">120</output></span>
               <span>POWER <output id="power-value">92W</output></span>
               <span>P99 <output id="p99-value">12.4ms</output></span>
-              <span class="performance-events__state"><i aria-hidden="true"></i>NOMINAL</span>
+              <span class="performance-events__state" id="system-state" data-level="clear"><i aria-hidden="true"></i><output>NOMINAL</output></span>
             </div>
           </div>
         </section>
@@ -177,7 +206,7 @@
         <section class="panel panel--training" data-panel="training" aria-labelledby="training-title">
           <header class="panel__header">
             <div><span>04</span><svg class="panel__icon" aria-hidden="true"><use href="#icon-train"></use></svg><h2 id="training-title">MODEL TRAINING</h2></div>
-            <p>EPOCH <output id="training-epoch">034</output>/120</p>
+            <div class="panel__actions"><p>EPOCH <output id="training-epoch">034</output>/120</p><button class="panel__focus" type="button" data-focus-panel="training" aria-expanded="false" aria-label="Focus Model Training panel">[+]</button></div>
           </header>
           <div class="training-overview">
             <div class="training-model"><span>ACTIVE RUN</span><strong>NOVA-7B · LORA</strong><em>BF16 / CUDA</em></div>
@@ -200,7 +229,7 @@
         <section class="panel panel--telemetry" data-panel="telemetry" aria-labelledby="telemetry-title">
           <header class="panel__header">
             <div><span>05</span><svg class="panel__icon" aria-hidden="true"><use href="#icon-memory"></use></svg><h2 id="telemetry-title">MEMORY TELEMETRY</h2></div>
-            <p>0x00AF</p>
+            <div class="panel__actions"><p>0x00AF</p><button class="panel__focus" type="button" data-focus-panel="telemetry" aria-expanded="false" aria-label="Focus Memory Telemetry panel">[+]</button></div>
           </header>
           <div class="hex-grid" aria-hidden="true" id="hex-grid"></div>
           <div class="memory-banks" id="memory-banks" data-revision="0" aria-label="Simulated memory bank utilization">
@@ -221,8 +250,28 @@
           <span><svg aria-hidden="true"><use href="#icon-macos"></use></svg>MAC</span>
           <span><svg aria-hidden="true"><use href="#icon-linux"></use></svg>LNX</span>
         </div>
-        <span class="statusbar__help">SPACE: PAUSE / 暂停</span>
+        <div class="feed-speed" aria-label="Simulation speed">
+          <button type="button" data-feed-speed="0.5" aria-pressed="false">0.5×</button>
+          <button type="button" data-feed-speed="1" aria-pressed="true">1×</button>
+          <button type="button" data-feed-speed="2" aria-pressed="false">2×</button>
+        </div>
+        <button class="help-toggle" id="help-toggle" type="button" aria-haspopup="dialog" aria-controls="help-dialog">GUIDE</button>
+        <span class="statusbar__help">SPACE PAUSE · 1–5 PANEL · ESC EXIT</span>
       </footer>
+
+      <dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title">
+        <header><div><span>HELP / 说明</span><h2 id="help-title">DISPLAY GUIDE / 界面说明</h2></div><button id="help-close" type="button" aria-label="Close display guide">[ CLOSE ]</button></header>
+        <p class="help-dialog__notice"><strong>SIMULATED DATA / 模拟数据</strong> All telemetry is fictional and remains offline. 所有遥测均为离线虚构数据。</p>
+        <dl>
+          <div><dt>CPU / GPU</dt><dd>Correlated processor load / 关联处理器负载</dd></div>
+          <div><dt>P99</dt><dd>99th-percentile frame latency / 99 百分位帧延迟</dd></div>
+          <div><dt>IOW</dt><dd>CPU time waiting for I/O / I/O 等待占比</dd></div>
+          <div><dt>VRAM</dt><dd>Simulated graphics memory use / 模拟显存占用</dd></div>
+          <div><dt>TOK/S</dt><dd>Training token throughput / 训练吞吐量</dd></div>
+          <div><dt>Δ</dt><dd>Change since the previous sample / 较上次采样变化</dd></div>
+        </dl>
+        <section aria-label="Keyboard shortcuts"><h3>KEYBOARD / 快捷键</h3><p><kbd>SPACE</kbd> Pause · 暂停　<kbd>1–5</kbd> Select panel · 选择面板　<kbd>ESC</kbd> Exit focus · 退出聚焦　<kbd>?</kbd> Guide · 说明</p></section>
+      </dialog>
     </div>
     <script type="module" src="app.js"></script>
   </body>

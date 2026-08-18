@@ -218,6 +218,35 @@ class DashboardBrowserTest(unittest.TestCase):
         self.assertIsNotNone(later_revision)
         self.assertGreater(int(later_revision.group(1)), int(initial_revision.group(1)))
 
+    def test_shared_simulation_exposes_lifecycle_alerts_and_trends(self):
+        dom = self.rendered_dom(1800)
+        incident = re.search(
+            r'id="incident-strip"[^>]+data-simulation-tick="(\d+)"[^>]+data-lifecycle-state="([A-Z]+)"[^>]+data-incident-level="([a-z]+)"',
+            dom,
+        )
+        self.assertIsNotNone(incident)
+        self.assertGreater(int(incident.group(1)), 0)
+        self.assertIn(incident.group(2), {"INITIALIZING", "NOMINAL", "DEGRADED", "RECOVERING", "RECOVERED"})
+        self.assertIn(incident.group(3), {"clear", "advisory", "warning"})
+        self.assertIn('id="event-log"', dom)
+        self.assertIn('id="cpu-trend"', dom)
+
+        system_cpu = re.search(r'id="cpu-value">(\d+)', dom)
+        top_cpu = re.search(r'id="top-cpu-total">(\d+)%', dom)
+        self.assertIsNotNone(system_cpu)
+        self.assertIsNotNone(top_cpu)
+        self.assertEqual(system_cpu.group(1), top_cpu.group(1))
+
+    def test_exploration_controls_are_accessible_in_rendered_dom(self):
+        dom = self.rendered_dom(1800)
+        self.assertEqual(dom.count("data-feed-speed="), 3)
+        self.assertRegex(dom, r'data-feed-speed="1"[^>]+aria-pressed="true"')
+        self.assertRegex(dom, r'id="process-filter"[^>]+type="search"')
+        self.assertIn('id="process-inspector"', dom)
+        self.assertRegex(dom, r'id="performance-chart-frame"[^>]+tabindex="0"')
+        self.assertIn('id="chart-tooltip"', dom)
+        self.assertRegex(dom, r'<button[^>]+class="code-line[^>]+process-row[^>]+aria-pressed="false"')
+
     def test_source_output_continuously_advances(self):
         initial_dom = self.rendered_dom(50)
         later_dom = self.rendered_dom(1800)
@@ -338,6 +367,61 @@ class DashboardBrowserTest(unittest.TestCase):
 
 
 class DashboardSourceTest(unittest.TestCase):
+    def test_mobile_navigation_and_panel_focus_controls_are_present(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        script = (ROOT / "app.js").read_text(encoding="utf-8")
+        stylesheet = (ROOT / "styles.css").read_text(encoding="utf-8")
+
+        self.assertIn('class="mobile-panel-nav"', html)
+        self.assertEqual(html.count("data-mobile-panel="), 5)
+        self.assertEqual(html.count("data-focus-panel="), 5)
+        self.assertIn("function setActivePanel(panelName)", script)
+        self.assertIn("function togglePanelFocus(panelName)", script)
+        self.assertRegex(stylesheet, re.compile(r"@media \(max-width: 700px\).*?\.topbar__status time\s*\{\s*display: none;", re.DOTALL))
+        self.assertIn(".dashboard.is-focused", stylesheet)
+
+    def test_dense_labels_keep_a_readable_visual_floor(self):
+        stylesheet = (ROOT / "styles.css").read_text(encoding="utf-8")
+
+        self.assertIn("--dim: #738171;", stylesheet)
+        self.assertNotIn("font-size: 6px", stylesheet)
+        self.assertIn("opacity: 0.2;", stylesheet)
+
+    def test_correlated_simulation_contract_is_present(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        script = (ROOT / "app.js").read_text(encoding="utf-8")
+        data = (ROOT / "terminal-data.js").read_text(encoding="utf-8")
+
+        self.assertIn('id="incident-strip"', html)
+        self.assertIn('id="event-log"', html)
+        self.assertIn("SIMULATED DATA", html)
+        self.assertIn("const scenarioStages = [", script)
+        self.assertIn("function nextSimulationSample()", script)
+        self.assertIn("function renderScenarioState(sample)", script)
+        self.assertIn("timestamp: new Date()", script)
+        self.assertIn(".filter((event) => currentTick - event.tick <= 19)", script)
+        self.assertIn('document.addEventListener("visibilitychange"', script)
+        self.assertIn("export function nextProcessSnapshot(loadFactor", data)
+        self.assertIn("export function nextTraining(loadFactor", data)
+
+    def test_exploration_interaction_contract_is_present(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        script = (ROOT / "app.js").read_text(encoding="utf-8")
+
+        self.assertEqual(html.count("data-feed-speed="), 3)
+        self.assertIn('id="process-filter"', html)
+        self.assertIn('id="process-inspector"', html)
+        self.assertIn('id="performance-chart-frame"', html)
+        self.assertIn('id="chart-tooltip"', html)
+        self.assertIn('id="help-dialog"', html)
+        self.assertIn("界面说明", html)
+        self.assertIn("function setFeedSpeed(multiplier)", script)
+        self.assertIn("function selectProcess(process)", script)
+        self.assertIn("function updateChartInspection(index)", script)
+        self.assertIn("function setHelpOpen(isOpen)", script)
+        self.assertIn('if (event.key === "Escape" && helpDialog.open) return;', script)
+        self.assertIn('event.key === "ArrowLeft"', script)
+
     def test_ascii_task_runner_contract_is_present(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         script = (ROOT / "app.js").read_text(encoding="utf-8")

@@ -109,10 +109,13 @@ function hex(length = 4) {
   return Math.floor(Math.random() * (16 ** length)).toString(16).toUpperCase().padStart(length, "0");
 }
 
-export function nextProcessSnapshot() {
+export function nextProcessSnapshot(loadFactor = 0.5) {
   return processes.map((process, index) => {
-    const change = Math.floor(Math.random() * 19) - 9;
-    process.cpu = Math.max(0, Math.min(99, process.cpu + change));
+    const baseline = process.baseline ?? process.cpu;
+    const target = baseline * (0.55 + loadFactor * 0.9);
+    const change = Math.floor(Math.random() * 7) - 3;
+    process.baseline = baseline;
+    process.cpu = Math.max(0, Math.min(99, Math.round(process.cpu + (target - process.cpu) * 0.35 + change)));
     process.memory = Math.max(0.1, Math.min(24, process.memory + (Math.random() - 0.5) * 0.8));
     return {
       kind: "process",
@@ -135,14 +138,14 @@ export function nextSource() {
   return { tone, text: `${line}  ${text}`, lineNumber, column: text.length + 1 };
 }
 
-export function nextTraining() {
+export function nextTraining(loadFactor = 0.5) {
   const total = 120;
   trainingEpoch = trainingEpoch >= total ? 1 : trainingEpoch + 1;
   trainingStep += 480;
   const loss = Math.max(0.038, 1.28 * Math.exp(-trainingEpoch / 24) + Math.random() * 0.028);
   const accuracy = Math.min(99.2, 61 + 38 * (1 - Math.exp(-trainingEpoch / 28)) + Math.random() * 0.45);
   const learningRate = 0.00021 * Math.max(0.18, 1 - trainingEpoch / (total * 1.15));
-  const duration = 742 + Math.floor(Math.random() * 190);
+  const duration = Math.round(940 - loadFactor * 190 + Math.random() * 90);
   const etaSeconds = (total - trainingEpoch) * (68 + Math.floor(Math.random() * 14));
   const etaHours = Math.floor(etaSeconds / 3600);
   const etaMinutes = Math.floor(etaSeconds % 3600 / 60);
@@ -157,8 +160,8 @@ export function nextTraining() {
     accuracy: accuracy.toFixed(2),
     learningRate: learningRate.toExponential(1),
     duration,
-    throughput: (10.8 + Math.random() * 2.6).toFixed(1),
-    vram: (11.2 + Math.random() * 1.4).toFixed(1),
+    throughput: (9.8 + loadFactor * 4.2 + Math.random() * 0.6).toFixed(1),
+    vram: (10.8 + loadFactor * 2.4 + Math.random() * 0.3).toFixed(1),
     eta: `${String(etaHours).padStart(2, "0")}:${String(etaMinutes).padStart(2, "0")}:${String(etaRemainder).padStart(2, "0")}`,
   };
 }

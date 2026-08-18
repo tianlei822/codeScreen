@@ -14,6 +14,8 @@ The instrumentation edition increases information density without adding new pri
 
 The task-runner edition adds a character-drawn terminal job that travels through a four-stage pipeline, exposes progress and task details, follows the global pause state, and adds compact RX/TX/jitter telemetry to the secure-link header.
 
+The experience edition replaces independent random metrics with a shared scenario model, adds lifecycle incidents and trend context, introduces panel focus and mobile single-panel navigation, and exposes process/chart exploration controls without adding dependencies or real machine access.
+
 ## Tech Stack
 
 - Semantic HTML5
@@ -96,6 +98,14 @@ function appendStreamLine(container, entry) {
 21. The source panel includes a moving character-drawn task runner with visible phase, progress, elapsed time, and worker details.
 22. The task runner and its decorative motion stop with the global pause control and remain stable for reduced-motion users.
 23. The desktop header exposes changing RX, TX, and jitter values; compact breakpoints hide the strip without horizontal overflow.
+24. CPU, GPU, thermal, latency, power, memory, process load, and training throughput derive from one shared simulated load state.
+25. The shared simulation cycles through initializing, nominal, degraded, recovering, and recovered states with text-based severity, bounded event history, and chart markers.
+26. Each desktop panel offers a keyboard-accessible focus control; `Escape` restores the dashboard.
+27. At widths up to 700 pixels, a five-button navigator shows one complete panel at a time while the pause control remains visible.
+28. Dense helper text never uses a six-pixel font and low-priority text retains usable contrast against the terminal background.
+29. Process rows support name/PID filtering, keyboard selection, and an in-panel detail inspector.
+30. The performance chart supports pointer and arrow-key history inspection; feed speed supports 0.5×, 1×, and 2×.
+31. A bilingual guide identifies the display as fictional, explains compact metrics, and documents keyboard shortcuts; background tabs suspend high-frequency updates.
 
 ## Open Questions
 
@@ -125,3 +135,9 @@ None. The first version intentionally uses fictional English telemetry for a com
 - [x] Verify the denser layout across 320, 768, 1024, and 1440 pixel widths.
 - [x] Add the animated character task runner, phase pipeline, and secure-link telemetry.
 - [x] Integrate task motion with pause and reduced-motion behavior.
+- [x] Replace independent telemetry with a correlated lifecycle scenario model.
+- [x] Add incident severity, trend deltas, bounded event history, and performance-chart event markers.
+- [x] Add desktop panel focus, mobile single-panel navigation, and narrow-header overflow protection.
+- [x] Raise dense-label legibility and reduce decorative scanline intensity.
+- [x] Add process filtering/details, feed speed, chart inspection, keyboard shortcuts, and a bilingual guide.
+- [x] Suspend high-frequency simulation work while the document is hidden.

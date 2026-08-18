@@ -12,6 +12,9 @@ A local cinematic code-operations display. Five independent regions generate fic
 - FPS、功耗、P99 延迟与 HEAP/VRAM/CACHE 分区遥测 / FPS, power, P99 latency, and HEAP/VRAM/CACHE bank telemetry
 - 持续变化的 CPU/GPU 性能图表与始终满载的 72 行循环代码输出 / A changing CPU/GPU chart and continuously cycling full 72-line code buffer
 - 字符绘制的移动任务执行器、四阶段流水线与实时链路遥测 / A moving character-drawn task runner, four-stage pipeline, and live link telemetry
+- 统一负载模型驱动 CPU、GPU、温度、延迟、功耗、内存与训练指标 / One correlated load model drives CPU, GPU, thermal, latency, power, memory, and training metrics
+- 生命周期告警、趋势变化、事件历史与图表事件标记 / Lifecycle alerts, deltas, event history, and chart event markers
+- 桌面聚焦模式、移动端面板导航、进程筛选与图表检查 / Desktop focus mode, mobile panel navigation, process filtering, and chart inspection
 - Windows、macOS、Linux 原生入口脚本 / Native launcher scripts for Windows, macOS, and Linux
 - 无第三方依赖、无外部请求 / No third-party dependencies or external requests
 
@@ -70,12 +73,24 @@ The launcher opens [http://127.0.0.1:4173](http://127.0.0.1:4173) automatically.
 ## 控制 / Controls
 
 - 点击右上角 `[ PAUSE FEED ]` 暂停或恢复动态数据。
-- 当页面背景获得焦点时，可按 `Space` 暂停或恢复。
+- 点击面板标题右侧的 `[+]` 进入聚焦模式，按 `Esc` 退出。
+- 移动端使用 `SOURCE / TOP / LOAD / TRAIN / MEM` 切换单面板视图。
+- 使用底部 `0.5× / 1× / 2×` 控制模拟速度。
+- 进程面板支持名称/PID 筛选；选择进程可查看实时详情。
+- 鼠标移动到性能图上，或聚焦图表后按方向键，可检查历史样本。
+- 按 `Space` 暂停或恢复；按 `1–5` 选择面板；按 `?` 打开中英文指标说明。
 - 系统启用“减少动态效果”时，页面默认暂停动画。
+- 页面进入后台时会自动停止高频更新，返回前台后按原状态恢复。
 
 - Click `[ PAUSE FEED ]` in the top-right corner to pause or resume the feed.
-- Press `Space` while the page background has focus to toggle the feed.
+- Click `[+]` in a panel header to enter focus mode; press `Esc` to exit.
+- On mobile, switch the single-panel view with `SOURCE / TOP / LOAD / TRAIN / MEM`.
+- Use `0.5× / 1× / 2×` in the footer to control simulation speed.
+- Filter processes by name/PID and select one to inspect its live state.
+- Hover the performance chart, or focus it and use the arrow keys, to inspect history.
+- Press `Space` to pause, `1–5` to select panels, and `?` for the bilingual metric guide.
 - The display starts paused when reduced motion is enabled at the system level.
+- High-frequency updates suspend while the page is in the background.
 
 ## 验证 / Verify
 
